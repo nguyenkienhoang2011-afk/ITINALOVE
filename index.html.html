@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Heart Challenge</title>
+  <style>
+    body {
+      margin: 0;
+      background: #fff0f5;
+      font-family: "Segoe UI", sans-serif;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Tim bay khi bấm */
+    .heart {
+      position: absolute;
+      color: pink;
+      font-size: 28px;
+      animation: floatUp 2s linear forwards;
+      user-select: none;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-120px) scale(1.6); opacity: 0; }
+    }
+
+    /* Thử thách */
+    .challenge-text {
+      position: fixed;
+      top: 30%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 24px;
+      font-weight: 700;
+      color: #ff3366;
+      text-align: center;
+      background: rgba(255,255,255,0.95);
+      padding: 14px 20px;
+      border-radius: 14px;
+      z-index: 2000;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+      animation: challengePop 0.8s both;
+    }
+    @keyframes challengePop {
+      from { opacity: 0; transform: translate(-50%, -50%) scale(.8); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+    .challenge-text.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Nút bấm tim */
+    .heart-button {
+      position: fixed;
+      top: 48%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(135deg, #ff4d88, #ff80aa);
+      color: white;
+      font-size: 22px;
+      padding: 14px 28px;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: bold;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+      transition: transform 0.15s, box-shadow 0.3s;
+      z-index: 2000;
+    }
+    .heart-button:hover {
+      transform: translate(-50%, -50%) scale(1.08);
+      box-shadow: 0 8px 20px rgba(255,77,136,0.6);
+    }
+    .heart-button:active {
+      transform: translate(-50%, -50%) scale(0.95);
+    }
+    .heart-button.hide { display: none; }
+
+    /* Bộ đếm tim */
+    .counter {
+      position: fixed;
+      top: 60%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 20px;
+      font-weight: bold;
+      color: #cc0052;
+      background: rgba(255,255,255,0.9);
+      padding: 8px 16px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      z-index: 2000;
+      transition: transform 0.2s ease;
+    }
+    .counter.bump { transform: translate(-50%, -50%) scale(1.2); }
+    .counter.hide { display: none; }
+
+    /* Overlay tối */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.5s ease;
+      z-index: 3000;
+    }
+    .overlay.show { opacity: 1; pointer-events: auto; }
+    .overlay h1 {
+      font-family: "Georgia", serif;
+      font-size: 40px;
+      color: #fff0f5;
+      text-shadow: 0 0 18px rgba(255,105,180,0.9);
+      animation: fadeIn 2.5s ease forwards;
+      margin-bottom: 20px;
+    }
+    .countdown {
+      font-size: 40px;
+      color: #ffb6c1;
+      font-weight: bold;
+      text-shadow: 0 0 14px rgba(255,182,193,0.9);
+    }
+    .countdown.animate { animation: pulse 0.9s ease forwards; }
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.6); opacity: 0.9; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Modal thư */
+    .letter-modal {
+      position: fixed;
+      top: 55%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #2c2c2c;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 25px rgba(255, 105, 180, 0.7);
+      text-align: center;
+      display: none;
+      z-index: 4000;
+      color: #fff;
+      font-style: italic;
+      line-height: 1.8;
+      width: 80%;
+      max-width: 550px;
+      min-height: 200px;
+    }
+    .letter-modal.show { display: block; }
+    .letter-modal button {
+      background: #ff4d88;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+
+    /* Thông báo cute */
+    .cute-note {
+      font-size: 18px;
+      color: #ffb6c1;
+      margin-bottom: 15px;
+      font-style: italic;
+      animation: fadeIn 2s ease-in-out;
+    }
+
+    /* Hiệu ứng chữ */
+    .word {
+      opacity: 0;
+      display: inline-block;
+      margin-right: 4px;
+      animation: wordFade 0.5s forwards;
+    }
+    @keyframes wordFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hiệu ứng kết */
+    .final-scene {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      z-index: 5000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 2s ease;
+    }
+    .final-scene.show { opacity: 1; pointer-events: auto; }
+    .final-message {
+      color: #ff99cc;
+      font-size: 32px;
+      font-family: "Georgia", serif;
+      text-align: center;
+      text-shadow: 0 0 15px rgba(255,182,193,0.9);
+      animation: fadeIn 3s ease forwards;
+      margin-bottom: 30px;
+      z-index: 6000;
+    }
+    .falling-heart {
+      position: fixed;
+      top: -30px;
+      color: pink;
+      font-size: 20px;
+      animation: fall linear forwards;
+      z-index: 5500;
+    }
+    @keyframes fall {
+      from { transform: translateY(0); opacity: 1; }
+      to { transform: translateY(100vh); opacity: 0; }
+    }
+
+    /* Lớp background mưa tim */
+    .heart-bg {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      overflow: hidden;
+      z-index: 5200;
+      pointer-events: none;
+    }
+    .bg-heart {
+      position: absolute;
+      color: rgba(255,150,200,0.6);
+      font-size: 14px;
+      animation: bgFall linear forwards;
+    }
+    @keyframes bgFall {
+      from { transform: translateY(-20px); opacity: 1; }
+      to { transform: translateY(100vh); opacity: 0; }
+    }
+
+    /* Ảnh góc */
+    .corner-img {
+      position: fixed;
+      width: 120px;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 0 25px rgba(255, 100, 150, 0.8);
+      animation: aura 2s infinite alternate;
+      opacity: 0;
+      transition: opacity 2s ease;
+      z-index: 6000;
+    }
+    .corner-img.show { opacity: 1; }
+
+    .top-left { top: 20px; left: 20px; }
+    .top-right { top: 20px; right: 20px; }
+    .bottom-left { bottom: 20px; left: 20px; }
+    .bottom-right { bottom: 20px; right: 20px; }
+
+    @keyframes aura {
+      from { box-shadow: 0 0 15px rgba(255,100,150,0.6), 0 0 30px rgba(255,150,200,0.6); }
+      to   { box-shadow: 0 0 30px rgba(255,50,120,0.9), 0 0 60px rgba(255,150,200,0.9); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Thử thách -->
+  <div id="challenge" class="challenge-text">
+    💡 Bấm đủ 500 cái để nhận lá thư của Kiến Hoàng 💌
+  </div>
+
+  <!-- Nút bấm tim -->
+  <button id="heartButton" class="heart-button">💖 Bấm tim 💖</button>
+
+  <!-- Bộ đếm tim -->
+  <div id="counter" class="counter">❤️ Số tim: 0 / 500</div>
+
+  <!-- Overlay khi mở thư -->
+  <div id="overlay" class="overlay">
+    <h1>For My Love - Tina</h1>
+    <div id="countdown" class="countdown"></div>
+  </div>
+
+  <!-- Modal thư -->
+  <div id="letterModal" class="letter-modal">
+    <div class="cute-note">✨ Mời nàng chiêm ngưỡng tấm lòng của ta 💌 ✨</div>
+    <div id="letterContent"></div>
+    <button onclick="endScene()">Đóng 📩</button>
+  </div>
+
+  <!-- Cảnh kết -->
+  <div id="finalScene" class="final-scene">
+    <div class="heart-bg" id="heartBg"></div>
+    <div class="final-message">From Kien Hoang, with endless love to Tina 💌</div>
+  </div>
+
+  <!-- Ảnh 4 góc -->
+  <img src="img1.jpg" class="corner-img top-left" id="img1">
+  <img src="img2.jpg" class="corner-img top-right" id="img2">
+  <img src="img3.jpg" class="corner-img bottom-left" id="img3">
+  <img src="img4.jpg" class="corner-img bottom-right" id="img4">
+
+  <!-- Nhạc -->
+  <audio id="bgMusic" loop>
+    <source src="music.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    let totalHearts = 0;
+    const challengeEl = document.getElementById('challenge');
+    const buttonEl = document.getElementById('heartButton');
+    const counterEl = document.getElementById('counter');
+    const overlayEl = document.getElementById('overlay');
+    const countdownEl = document.getElementById('countdown');
+    const modalEl = document.getElementById('letterModal');
+    const letterContent = document.getElementById('letterContent');
+    const music = document.getElementById('bgMusic');
+    const finalScene = document.getElementById('finalScene');
+    const heartBg = document.getElementById('heartBg');
+    const img1 = document.getElementById('img1');
+    const img2 = document.getElementById('img2');
+    const img3 = document.getElementById('img3');
+    const img4 = document.getElementById('img4');
+    let letterShown = false;
+
+    // Nội dung thư
+    const letterLines = [
+      "Xin chào cô nàng xinh đẹp của ta 🌹",
+      "Ta cảm ơn nàng, bởi chính nàng đã thắp sáng thế giới tăm tối trong lòng ta ✨",
+      "Nàng là hơi thở dịu dàng, là ánh sáng dẫn lối, là 'my everything' mà ta hằng nâng niu 💕",
+      "Anh biết mình không hoàn hảo, nhưng có nàng, ta cảm thấy như kẻ lữ hành lạc lối tìm được mái nhà 🏡",
+      "Cảm ơn nàng đã nắm tay ta qua những ngày bình yên lẫn giông bão 🌈",
+      "With you, I am home 💖",
+      "Và xin hãy tin, trái tim này sinh ra chỉ để thuộc về nàng 💞"
+    ];
+
+    // Khi bấm nút tim
+    buttonEl.addEventListener('click', () => {
+      if(letterShown) return;
+      spawnHeart(window.innerWidth/2, window.innerHeight/2);
+      totalHearts++;
+      counterEl.textContent = `❤️ Số tim: ${totalHearts} / 500`;
+
+      counterEl.classList.add("bump");
+      setTimeout(() => counterEl.classList.remove("bump"), 200);
+
+      if(totalHearts >= 500 && !letterShown){
+        showOverlayAndCountdown();
+      }
+    });
+
+    function spawnHeart(x, y){
+      const heart = document.createElement('div');
+      heart.className = 'heart';
+      heart.textContent = '❤';
+      heart.style.left = (x - 10 + (Math.random()*100-50)) + 'px';
+      heart.style.top = (y - 10 + (Math.random()*60-30)) + 'px';
+      document.body.appendChild(heart);
+      setTimeout(()=>heart.remove(),2000);
+    }
+
+    function showOverlayAndCountdown(){
+      letterShown = true;
+      challengeEl.classList.add('hide');
+      buttonEl.classList.add('hide');
+      counterEl.classList.add('hide');
+      overlayEl.classList.add('show');
+      music.play().catch(()=>{});
+      startCountdown();
+    }
+
+    function startCountdown(){
+      let timeLeft = 5;
+      countdownEl.textContent = timeLeft;
+      countdownEl.classList.add("animate");
+
+      const timer = setInterval(()=>{
+        timeLeft--;
+        if(timeLeft > 0){
+          countdownEl.textContent = timeLeft;
+          countdownEl.classList.remove("animate");
+          void countdownEl.offsetWidth;
+          countdownEl.classList.add("animate");
+        } else {
+          clearInterval(timer);
+          countdownEl.textContent = "";
+          showLetter();
+        }
+      }, 1000);
+    }
+
+    async function showLetter(){
+      modalEl.classList.add('show');
+      letterContent.innerHTML = "";
+      for(let line of letterLines){
+        const lineContainer = document.createElement("p");
+        letterContent.appendChild(lineContainer);
+
+        const words = line.split(" ");
+        for(let i=0; i<words.length; i++){
+          const span = document.createElement("span");
+          span.textContent = words[i];
+          span.className = "word";
+          span.style.animationDelay = (i * 0.2) + "s";
+          lineContainer.appendChild(span);
+        }
+        await new Promise(r => setTimeout(r, words.length * 200 + 1000));
+      }
+    }
+
+    function endScene(){
+      modalEl.classList.remove('show');
+      finalScene.classList.add('show');
+      startFallingHearts();
+      startBackgroundHearts();
+
+      // Hiện ảnh 4 góc
+      setTimeout(()=> img1.classList.add("show"), 1000);
+      setTimeout(()=> img2.classList.add("show"), 2000);
+      setTimeout(()=> img3.classList.add("show"), 3000);
+      setTimeout(()=> img4.classList.add("show"), 4000);
+    }
+
+    function startFallingHearts(){
+      setInterval(()=>{
+        const heart = document.createElement("div");
+        heart.className = "falling-heart";
+        heart.textContent = "❤";
+        heart.style.left = Math.random()*window.innerWidth + "px";
+        heart.style.fontSize = (16 + Math.random()*20) + "px";
+        heart.style.animationDuration = (3 + Math.random()*3) + "s";
+        document.body.appendChild(heart);
+        setTimeout(()=>heart.remove(),6000);
+      }, 300);
+    }
+
+    function startBackgroundHearts(){
+      setInterval(()=>{
+        const heart = document.createElement("div");
+        heart.className = "bg-heart";
+        heart.textContent = "❤";
+        heart.style.left = Math.random()*100 + "%";
+        heart.style.fontSize = (10 + Math.random()*15) + "px";
+        heart.style.animationDuration = (5 + Math.random()*5) + "s";
+        heartBg.appendChild(heart);
+        setTimeout(()=>heart.remove(),10000);
+      }, 200);
+    }
+  </script>
+</body>
+</html>
